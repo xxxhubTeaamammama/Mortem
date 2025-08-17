@@ -1,0 +1,469 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Mortem metalum script V.1 by xxxxomer12345678",
+    LoadingTitle = "Mortem Metalum",
+    LoadingSubtitle = "By xxxxomer12345678",
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = nil,
+        FileName = "MortemConfig"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "",
+        RememberJoins = false
+    },
+    KeySystem = false
+})
+
+-- 1. Sekme PLAYER
+local PlayerTab = Window:CreateTab("PLAYER")
+
+-- 2. Sekme TOOLS
+local ToolsTab = Window:CreateTab("TOOLS")
+
+-- 3. Sekme BETA
+local BetaTab = Window:CreateTab("BETA")-- PLAYER SEKME BUTONLARI
+
+-- 1. Spin Toggle
+local Spinning = false
+PlayerTab:CreateToggle({
+    Name = "Spin",
+    CurrentValue = false,
+    Flag = "SpinToggle",
+    Callback = function(Value)
+        Spinning = Value
+        local RunService = game:GetService("RunService")
+        if Spinning then
+            local Player = game.Players.LocalPlayer
+            local Character = Player.Character or Player.CharacterAdded:Wait()
+            local Root = Character:WaitForChild("HumanoidRootPart")
+
+            -- Spin loop
+            task.spawn(function()
+                while Spinning and Root do
+                    Root.CFrame = Root.CFrame * CFrame.Angles(0, math.rad(2), 0) -- 2 hızında döner
+                    RunService.Heartbeat:Wait()
+                end
+            end)
+        end
+    end,
+})
+
+-- 2. Speed Button
+PlayerTab:CreateButton({
+    Name = "Speed",
+    Callback = function()
+        local Player = game.Players.LocalPlayer
+        local Character = Player.Character or Player.CharacterAdded:Wait()
+        local Humanoid = Character:WaitForChild("Humanoid")
+        Humanoid.WalkSpeed = 29
+    end,
+})
+
+-- 3. Auto Jump Toggle
+local AutoJump = false
+PlayerTab:CreateToggle({
+    Name = "Auto Jump",
+    CurrentValue = false,
+    Flag = "AutoJumpToggle",
+    Callback = function(Value)
+        AutoJump = Value
+        local Player = game.Players.LocalPlayer
+        local Character = Player.Character or Player.CharacterAdded:Wait()
+        local Humanoid = Character:WaitForChild("Humanoid")
+
+        task.spawn(function()
+            while AutoJump and Humanoid do
+                if Humanoid.FloorMaterial ~= Enum.Material.Air then
+                    Humanoid.Jump = true
+                end
+                task.wait(0.1)
+            end
+        end)
+    end,
+})-- TOOLS SEKME BUTONLARI
+
+-- [1] Pro Sword Modded
+local SwordAura = false
+ToolsTab:CreateToggle({
+    Name = "Pro Sword Modded",
+    CurrentValue = false,
+    Flag = "SwordAuraToggle",
+    Callback = function(Value)
+        SwordAura = Value
+        local Player = game.Players.LocalPlayer
+        local RunService = game:GetService("RunService")
+
+        if SwordAura then
+            -- Item al
+            local args = {
+                [1] = 6,
+                [2] = "0:0:0:0"
+            }
+            game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+
+            task.spawn(function()
+                while SwordAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Great sword") then
+                        -- Swing loop
+                        Char["Great sword"].swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char["Great sword"].hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+-- [2] Kanabo Spam + Pro Modded + Kill Aura
+local KanaboAura = false
+ToolsTab:CreateToggle({
+    Name = "Kanabo Spam+ Pro Modded+ Kill Aura",
+    CurrentValue = false,
+    Flag = "KanaboAuraToggle",
+    Callback = function(Value)
+        KanaboAura = Value
+        local Player = game.Players.LocalPlayer
+
+        if KanaboAura then
+            -- 5 kere item al
+            for i=1,5 do
+                local args = {
+                    [1] = 16,
+                    [2] = "0:0:0:0"
+                }
+                game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+                task.wait(0.1)
+            end
+
+            -- Env. tool temizle (Kanabo hariç)
+            for _, tool in pairs(Player.Backpack:GetChildren()) do
+                if tool:IsA("Tool") and tool.Name ~= "Kanabo" then
+                    tool:Destroy()
+                end
+            end
+
+            -- Loop sistemi
+            task.spawn(function()
+                while KanaboAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Kanabo") then
+                        -- Swing
+                        Char.Kanabo.swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char.Kanabo.hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end,
+})-- [3] Sai Kill Aura
+local SaiAura = false
+ToolsTab:CreateToggle({
+    Name = "SAI KILL AURA",
+    CurrentValue = false,
+    Flag = "SaiAuraToggle",
+    Callback = function(Value)
+        SaiAura = Value
+        local Player = game.Players.LocalPlayer
+
+        if SaiAura then
+            -- Sai al
+            local args = {
+                [1] = 47,
+                [2] = "0:0:0:0"
+            }
+            game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+
+            -- Loop başlat
+            task.spawn(function()
+                while SaiAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Sai") then
+                        -- Swing
+                        Char.Sai.swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char.Sai.hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1) -- hız ayarı (0.1 ultra hızlı spam)
+                end
+            end)
+        end
+    end,
+})-- [4] Yumruk ✊ (Caestus Aura)
+local CaestusAura = false
+ToolsTab:CreateToggle({
+    Name = "Yumruk ✊",
+    CurrentValue = false,
+    Flag = "CaestusAuraToggle",
+    Callback = function(Value)
+        CaestusAura = Value
+        local Player = game.Players.LocalPlayer
+
+        if CaestusAura then
+            -- Item al (Caestus)
+            local args = {
+                [1] = 36,
+                [2] = "0:0:0:0"
+            }
+            game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+
+            -- Loop başlat
+            task.spawn(function()
+                while CaestusAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Caestus") then
+                        -- Swing
+                        Char.Caestus.swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char.Caestus.hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+-- [5] C4 Nuker
+local C4Nuke = false
+ToolsTab:CreateToggle({
+    Name = "C4 NUKER",
+    CurrentValue = false,
+    Flag = "C4NukeToggle",
+    Callback = function(Value)
+        C4Nuke = Value
+        local Player = game.Players.LocalPlayer
+
+        if C4Nuke then
+            -- 9 kere C4 al
+            for i=1,9 do
+                local args = {
+                    [1] = 0,
+                    [2] = "0:0:0:0"
+                }
+                game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+                task.wait(0.1)
+            end
+
+            -- Envanterdeki tüm tool sil (C4 hariç)
+            for _, tool in pairs(Player.Backpack:GetChildren()) do
+                if tool:IsA("Tool") and tool.Name ~= "C4" then
+                    tool:Destroy()
+                end
+            end
+
+            -- Loop başlat
+            task.spawn(function()
+                while C4Nuke do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("C4") then
+                        -- C4 eline al
+                        Char.C4.Parent = Player.Character
+
+                        -- Patlat
+                        Char.C4.start:FireServer()
+
+                        -- Bulunduğun yere at
+                        local root = Char:FindFirstChild("HumanoidRootPart")
+                        if root then
+                            local args = {
+                                [1] = root.Position
+                            }
+                            Char.C4.throw:FireServer(unpack(args))
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end,
+})-- [6] Hançer Kill Aura
+local DaggerAura = false
+ToolsTab:CreateToggle({
+    Name = "Hancer KILL AURA",
+    CurrentValue = false,
+    Flag = "DaggerAuraToggle",
+    Callback = function(Value)
+        DaggerAura = Value
+        local Player = game.Players.LocalPlayer
+
+        if DaggerAura then
+            -- Hançer al
+            local args = {
+                [1] = 19,
+                [2] = "0:0:0:0"
+            }
+            game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+
+            -- Loop
+            task.spawn(function()
+                while DaggerAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Dagger") then
+                        -- Swing
+                        Char.Dagger.swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char.Dagger.hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1)
+                end
+            end)
+        end
+    end,
+})
+
+-- [7] Katana Kill Aura
+local KatanaAura = false
+ToolsTab:CreateToggle({
+    Name = "Katana",
+    CurrentValue = false,
+    Flag = "KatanaAuraToggle",
+    Callback = function(Value)
+        KatanaAura = Value
+        local Player = game.Players.LocalPlayer
+
+        if KatanaAura then
+            -- Katana al
+            local args = {
+                [1] = 2,
+                [2] = "0:0:0:0"
+            }
+            game:GetService("ReplicatedStorage").Item:FireServer(unpack(args))
+
+            -- Loop
+            task.spawn(function()
+                while KatanaAura do
+                    local Char = Player.Character
+                    if Char and Char:FindFirstChild("Katana") then
+                        -- Swing
+                        Char.Katana.swing:FireServer()
+
+                        -- En yakın oyuncu bul
+                        local closestHumanoid = nil
+                        local shortestDistance = math.huge
+                        for _, plr in pairs(game.Players:GetPlayers()) do
+                            if plr ~= Player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                                local dist = (plr.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                                if dist < shortestDistance then
+                                    shortestDistance = dist
+                                    closestHumanoid = plr.Character:FindFirstChild("Humanoid")
+                                end
+                            end
+                        end
+
+                        -- Hit en yakına
+                        if closestHumanoid then
+                            local args2 = {
+                                [1] = closestHumanoid
+                            }
+                            Char.Katana.hit:FireServer(unpack(args2))
+                        end
+                    end
+                    task.wait(0.1) -- ultra hızlı (0.1)
+                end
+            end)
+        end
+    end,
+})
